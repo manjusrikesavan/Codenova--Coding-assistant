@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeNova – An AI-Assisted Coding Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="../css/assessment.css"/>
+  <style>
+  
+    .chat-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .chat-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .chat-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--g-700);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-icon i { color: #fff; font-size: 18px; }
+
+    .chat-title { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: var(--text-main); }
+    .chat-sub   { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+
+   
+    .chat-input-row {
+      display: flex; gap: 10px; margin-bottom: 16px;
+    }
+
+    .chat-input {
+      flex: 1; height: 52px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0 18px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .chat-input::placeholder { color: var(--text-hint); }
+    .chat-input:focus {
+      border-color: var(--g-500);
+      box-shadow: 0 0 0 3px rgba(71,121,107,0.12);
+      background: #fff;
+    }
+
+    .chat-send-btn {
+      height: 52px; padding: 0 22px;
+      background: var(--g-700);
+      color: #fff; border: none; border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(23,43,77,0.28);
+      white-space: nowrap;
+    }
+    .chat-send-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(23,43,77,0.35); }
+    .chat-send-btn:active { transform: translateY(0); }
+
+    
+    .lang-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .lang-row label { font-size: 13px; font-weight: 600; color: var(--text-sec); }
+    .lang-select {
+      padding: 8px 14px; border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-input); color: var(--text-sec);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer; outline: none;
+    }
+    .lang-select:focus { border-color: var(--g-500); }
+
+   
+    .chips-label {
+      font-size: 12px; font-weight: 600;
+      color: var(--text-sec); margin-bottom: 10px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    .chips-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 7px 14px; border-radius: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-sec);
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .chip:hover {
+      background: var(--g-50);
+      border-color: var(--g-400);
+      color: var(--g-700);
+      transform: translateY(-1px);
+    }
+    .chip.active {
+      background: var(--g-700);
+      border-color: transparent; color: #fff;
+    }
+    .chip.unsupported {
+      opacity: 0.45;
+    }
+
+ 
+    .response-box {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-height: 60px;
+      font-size: 14px;
+      color: var(--text-sec);
+      line-height: 1.7;
+      display: none;
+    }
+    .response-box.show { display: block; }
+    .response-box.success { border-color: var(--g-400); background: var(--g-50); color: var(--g-700); }
+    .response-box.error   { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+
+    
+    .explain-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(0,0,0,0.12);
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+    .explain-box i { margin-right: 6px; color: var(--g-500, #47796B); }
+
+    .thinking {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text-hint);
+    }
+    .thinking-dots span {
+      display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--g-400);
+      animation: dotbounce 1.2s infinite;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotbounce {
+      0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+      40%          { transform: scale(1);   opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+      <h2>CodeNova</h2>
+    </div>
+    <ul class="menu">
+      <li class="active" onclick="showSection('secDashboard',this)">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+      </li>
+      <li onclick="showSection('secGenerator',this)">
+        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Code Generator</span>
+      </li>
+      <li onclick="showSection('secEditor',this)">
+        <i class="fa-solid fa-code"></i><span>Code Editor</span>
+      </li>
+      <li onclick="showSection('secHistory',this)">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
+      </li>
+      <li onclick="showSection('secAssessment',this)">
+        <i class="fa-solid fa-clipboard-question"></i><span>Assessment</span>
+      </li>
+      <li onclick="showSection('secSettings',this)">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarName">User</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>CodeNova</h1>
+        <p id="greetText">Ready to generate some code?</p>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button id="logoutBtn" onclick="logoutUser()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="secDashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon si-voice"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div class="stat-info"><h4 id="voiceCount">0</h4><p>Code Generated</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-code"><i class="fa-solid fa-code"></i></div>
+          <div class="stat-info"><h4 id="codeCount">0</h4><p>Lines Written</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-history"><i class="fa-solid fa-clock"></i></div>
+          <div class="stat-info"><h4 id="historyCount">0</h4><p>History Entries</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-streak"><i class="fa-solid fa-fire"></i></div>
+          <div class="stat-info"><h4 id="streakCount">0</h4><p>Day Streak</p></div>
+        </div>
+      </div>
+
+
+      <div class="quick-actions">
+        <button class="action-btn" onclick="showSection('secGenerator', document.querySelectorAll('.menu li')[1]); setTimeout(()=>triggerChip('for loop'),200)">
+          <i class="fa-solid fa-rotate-right"></i><span>For Loop</span>
+        </button>
+        <button class="action-btn" onclick="showSection('secGenerator', document.querySelectorAll('.menu li')[1]); setTimeout(()=>triggerChip('create function'),200)">
+          <i class="fa-solid fa-code"></i><span>Function</span>
+        </button>
+        <button class="action-btn" onclick="showSection('secGenerator', document.querySelectorAll('.menu li')[1]); setTimeout(()=>triggerChip('html template'),200)">
+          <i class="fa-solid fa-file-code"></i><span>HTML Template</span>
+        </button>
+        <button class="action-btn" onclick="showSection('secGenerator', document.querySelectorAll('.menu li')[1]); setTimeout(()=>triggerChip('fetch api'),200)">
+          <i class="fa-solid fa-globe"></i><span>Fetch API</span>
+        </button>
+        <button class="action-btn" onclick="showSection('secEditor', document.querySelectorAll('.menu li')[2])">
+          <i class="fa-solid fa-pen-to-square"></i><span>Open Editor</span>
+        </button>
+        <button class="action-btn" onclick="showSection('secHistory', document.querySelectorAll('.menu li')[3])">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
+        </button>
+      </div>
+
+    
+      <div class="section">
+        <div class="sec-header">
+          <span class="section-title">Quick Suggestions</span>
+          <button class="sec-btn" onclick="refreshSuggestions()">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+        </div>
+        <div class="suggestion-list" id="suggestionList"></div>
+      </div>
+    </div>
+
+  
+    <div id="secGenerator" style="display:none;">
+
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div class="chat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div>
+            <div class="chat-title">Code Generator</div>
+            <div class="chat-sub">Type a prompt or click a keyword chip to generate code instantly</div>
+          </div>
+        </div>
+
+    
+        <div class="lang-row">
+          <label>Language:</label>
+          <select class="lang-select" id="genLanguage" onchange="syncLanguage(this.value); updateChips();">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+          </select>
+        </div>
+
+ 
+        <div class="chat-input-row">
+          <input
+            type="text"
+            class="chat-input"
+            id="promptInput"
+            placeholder='e.g. "create a login form", "write a for loop", "fetch API call"'
+            onkeydown="if(event.key==='Enter') generateFromPrompt()"
+          />
+          <button class="chat-send-btn" onclick="generateFromPrompt()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+          </button>
+        </div>
+
+       
+        <div class="chips-label">Or click a keyword:</div>
+        <div class="chips-grid" id="chipsGrid"></div>
+
+        <div class="response-box" id="responseBox"></div>
+      </div>
+
+    </div>
+
+
+    <div id="secEditor" style="display:none;">
+      <div class="section">
+        <div class="sec-header">
+          <span class="section-title">Code Editor</span>
+          <div class="editor-controls">
+            <select id="languageSelect" onchange="syncLanguage(this.value)">
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+            </select>
+            <button class="ed-btn save"     onclick="saveProject()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button class="ed-btn clear-ed" onclick="clearCode()"><i class="fa-solid fa-trash"></i> Clear</button>
+            <button class="ed-btn download" onclick="downloadCode()"><i class="fa-solid fa-download"></i> Download</button>
+            <button class="ed-btn copy"     onclick="copyCode()"><i class="fa-solid fa-copy"></i> Copy</button>
+          </div>
+        </div>
+        <div id="editor"></div>
+      </div>
+      <div class="section">
+        <div class="sec-header">
+          <span class="section-title">Output</span>
+          <button class="ed-btn run" onclick="runCode()"><i class="fa-solid fa-play"></i> Run Code</button>
+        </div>
+        <pre id="output">// Output will appear here after running JavaScript code…</pre>
+      </div>
+    </div>
+
+    <div id="secHistory" style="display:none;">
+      <div class="section">
+        <div class="sec-header">
+          <span class="section-title">Code History</span>
+          <button class="sec-btn" onclick="clearHistoryLocal()"><i class="fa-solid fa-trash"></i> Clear All</button>
+        </div>
+        <ul id="historyList"></ul>
+      </div>
+    </div>
+
+ 
+    <div id="secAssessment" style="display:none;">
+      <div class="assess-setup" id="assessSetup">
+        <div class="sec-header">
+          <span class="section-title">Test Your Knowledge</span>
+        </div>
+        <p style="color:var(--text-sec); font-size:13px; margin-top:6px;">Pick a topic and a language to start a quick quiz.</p>
+        <div class="row">
+          <select id="assessTopicSelect"></select>
+          <select id="assessLangSelect"></select>
+          <button class="assess-start-btn" id="assessStartBtn" onclick="startAssessment()">Start Assessment</button>
+        </div>
+      </div>
+
+      <div id="assessQuiz" style="display:none;"></div>
+      <div id="assessResult" style="display:none;"></div>
+
+      <div class="section">
+        <div class="sec-header"><span class="section-title">Past Attempts</span></div>
+        <div id="assessHistoryList" class="assess-history-list"></div>
+      </div>
+    </div>
+
+
+    <div id="secSettings" style="display:none;">
+      <div class="section">
+        <div class="sec-header"><span class="section-title">Settings</span></div>
+        <div class="settings-grid">
+          <button class="setting-btn" onclick="toggleTheme()"><i class="fa-solid fa-palette"></i> Toggle Theme</button>
+          <button class="setting-btn" onclick="exportData()"><i class="fa-solid fa-file-export"></i> Export Data</button>
+          <button class="setting-btn" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right"></i> Refresh App</button>
+          <button class="setting-btn danger" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/assessment.js"></script>
+
+<script>
+
+var monacoEditor   = null;
+var commandHistory = [];
+var pendingCode    = null;
+var stats = { generated: 0, lines: 0, streak: 0 };
+
+var currentLanguage = 'javascript';
+
+var ALL_SECTIONS = ['secDashboard','secGenerator','secEditor','secHistory','secAssessment','secSettings'];
+
+var LANG_LABELS = {
+  javascript: 'JavaScript',
+  python:     'Python',
+  html:       'HTML',
+  css:        'CSS',
+  java:       'Java',
+  cpp:        'C++'
+};
+var LANG_KEYS = Object.keys(LANG_LABELS);
+
+function getAvailableLanguages(template) {
+  return LANG_KEYS.filter(function(l) { return !!template[l]; });
+}
+
+
+var codeTemplates = {
+
+  'for loop': {
+    label: 'For Loop',
+    explain: 'A for loop repeats a block of code a set number of times — useful whenever you know in advance how many times something should run.',
+    keywords: ['for loop','for iteration','loop','iterate','repeat','for i','count loop'],
+    javascript: 'for (let i = 0; i < 5; i++) {\n  console.log("Iteration: " + i);\n}',
+    python:     'for i in range(5):\n    print(f"Iteration: {i}")',
+    java:       'for (int i = 0; i < 5; i++) {\n  System.out.println("Iteration: " + i);\n}',
+    cpp:        'for (int i = 0; i < 5; i++) {\n  cout << "Iteration: " << i << endl;\n}'
+  },
+
+  'while loop': {
+    label: 'While Loop',
+    explain: 'A while loop keeps repeating a block of code as long as a condition stays true — useful when you don\'t know in advance how many times it should run.',
+    keywords: ['while loop','while','do while','while iteration','repeat while'],
+    javascript: 'let count = 0;\nwhile (count < 5) {\n  console.log("Count: " + count);\n  count++;\n}',
+    python:     'count = 0\nwhile count < 5:\n    print(f"Count: {count}")\n    count += 1',
+    java:       'int count = 0;\nwhile (count < 5) {\n  System.out.println("Count: " + count);\n  count++;\n}',
+    cpp:        'int count = 0;\nwhile (count < 5) {\n  cout << "Count: " << count << endl;\n  count++;\n}'
+  },
+
+  'create function': {
+    label: 'Function',
+    explain: 'A function is a reusable, named block of code you can call whenever you need it, instead of rewriting the same logic over and over.',
+    keywords: ['create function','make function','write function','function','method','def','procedure','define function'],
+    javascript: 'function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("World"));',
+    python:     'def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("World"))',
+    java:       'public static String greet(String name) {\n  return "Hello, " + name + "!";\n}\n// Call: System.out.println(greet("World"));',
+    cpp:        '#include <iostream>\nusing namespace std;\nstring greet(string name) {\n  return "Hello, " + name + "!";\n}\nint main() {\n  cout << greet("World") << endl;\n  return 0;\n}'
+  },
+
+  'create variable': {
+    label: 'Variable',
+    explain: 'A variable is a named container that stores a value (like a number or text) so you can reuse and change it later in your code.',
+    keywords: ['create variable','variable','declare variable','var','let','const','define variable','make variable'],
+    javascript: 'let name = "CodeNova";\nconst version = 1;\nvar isActive = true;\n\nconsole.log(name, version, isActive);',
+    python:     'name = "CodeNova"\nversion = 1\nis_active = True\n\nprint(name, version, is_active)',
+    java:       'String name = "CodeNova";\nint version = 1;\nboolean isActive = true;\nSystem.out.println(name + " v" + version);',
+    cpp:        'string name = "CodeNova";\nint version = 1;\nbool isActive = true;\ncout << name << " v" << version << endl;'
+  },
+
+  'if condition': {
+    label: 'If / Else',
+    explain: 'An if/else statement lets your code make decisions — running one block when a condition is true, and a different block when it\'s false.',
+    keywords: ['if condition','if statement','if else','conditional','condition','check','compare','ternary'],
+    javascript: 'const age = 18;\n\nif (age >= 18) {\n  console.log("You are an adult");\n} else if (age >= 13) {\n  console.log("You are a teenager");\n} else {\n  console.log("You are a child");\n}',
+    python:     'age = 18\n\nif age >= 18:\n    print("You are an adult")\nelif age >= 13:\n    print("You are a teenager")\nelse:\n    print("You are a child")',
+    java:       'int age = 18;\nif (age >= 18) {\n  System.out.println("Adult");\n} else if (age >= 13) {\n  System.out.println("Teenager");\n} else {\n  System.out.println("Child");\n}',
+    cpp:        'int age = 18;\nif (age >= 18) {\n  cout << "Adult" << endl;\n} else if (age >= 13) {\n  cout << "Teenager" << endl;\n} else {\n  cout << "Child" << endl;\n}'
+  },
+
+  'create array': {
+    label: 'Array / List',
+    explain: 'An array (or list) stores multiple values together in a single, ordered collection, so you can loop through or access them by position.',
+    keywords: ['create array','array','list','make array','define array','collection','push','append'],
+    javascript: 'const fruits = ["apple", "banana", "cherry", "mango"];\n\n// Loop through array\nfruits.forEach((fruit, index) => {\n  console.log(index + ": " + fruit);\n});\n\n// Add item\nfruits.push("orange");\nconsole.log("Total:", fruits.length);',
+    python:     'fruits = ["apple", "banana", "cherry", "mango"]\n\n# Loop through list\nfor i, fruit in enumerate(fruits):\n    print(f"{i}: {fruit}")\n\n# Add item\nfruits.append("orange")\nprint("Total:", len(fruits))',
+    java:       'import java.util.ArrayList;\nArrayList<String> fruits = new ArrayList<>();\nfruits.add("apple");\nfruits.add("banana");\nfruits.add("cherry");\nfor (String fruit : fruits) {\n  System.out.println(fruit);\n}',
+    cpp:        '#include <vector>\n#include <iostream>\nusing namespace std;\nint main() {\n  vector<string> fruits = {"apple", "banana", "cherry"};\n  for (string fruit : fruits) {\n    cout << fruit << endl;\n  }\n  return 0;\n}'
+  },
+
+  'create object': {
+    label: 'Object / Dict',
+    explain: 'An object (or dictionary) stores data as labeled key-value pairs, so you can look up a value by its name instead of its position.',
+    keywords: ['create object','object','dictionary','json','key value','map','hash','class object'],
+    javascript: 'const person = {\n  name: "Alex",\n  age: 22,\n  city: "Chennai",\n  skills: ["JavaScript", "Python"],\n  greet() {\n    console.log(`Hi, I am ${this.name} from ${this.city}`);\n  }\n};\n\nperson.greet();\nconsole.log(person.name, person.age);',
+    python:     'person = {\n    "name": "Alex",\n    "age": 22,\n    "city": "Chennai",\n    "skills": ["JavaScript", "Python"]\n}\n\nprint(person["name"])\nprint(f"Age: {person[\'age\']}")\nfor key, val in person.items():\n    print(f"{key}: {val}")',
+    java:       'import java.util.HashMap;\nHashMap<String, String> person = new HashMap<>();\nperson.put("name", "Alex");\nperson.put("city", "Chennai");\nperson.put("age", "22");\nSystem.out.println(person.get("name"));\nSystem.out.println(person);',
+    cpp:        '#include <map>\n#include <iostream>\nusing namespace std;\nint main() {\n  map<string, string> person;\n  person["name"] = "Alex";\n  person["city"] = "Chennai";\n  cout << person["name"] << endl;\n  return 0;\n}'
+  },
+
+  'create class': {
+    label: 'Class / OOP',
+    explain: 'A class is a blueprint for creating objects that bundle related data and behavior together — the foundation of object-oriented programming.',
+    keywords: ['create class','class','oop','object oriented','inheritance','constructor','blueprint'],
+    javascript: 'class Animal {\n  constructor(name, sound) {\n    this.name = name;\n    this.sound = sound;\n  }\n  speak() {\n    console.log(`${this.name} says ${this.sound}!`);\n  }\n  toString() {\n    return `Animal(${this.name})`;\n  }\n}\n\n// Inheritance\nclass Dog extends Animal {\n  constructor(name) {\n    super(name, "Woof");\n    this.tricks = [];\n  }\n  learn(trick) {\n    this.tricks.push(trick);\n    console.log(`${this.name} learned: ${trick}`);\n  }\n}\n\nconst dog = new Dog("Buddy");\ndog.speak();\ndog.learn("sit");',
+    python:     'class Animal:\n    def __init__(self, name, sound):\n        self.name = name\n        self.sound = sound\n    def speak(self):\n        print(f"{self.name} says {self.sound}!")\n\n# Inheritance\nclass Dog(Animal):\n    def __init__(self, name):\n        super().__init__(name, "Woof")\n        self.tricks = []\n    def learn(self, trick):\n        self.tricks.append(trick)\n        print(f"{self.name} learned: {trick}")\n\ndog = Dog("Buddy")\ndog.speak()\ndog.learn("sit")',
+    java:       'public class Animal {\n  String name, sound;\n  Animal(String name, String sound) {\n    this.name = name;\n    this.sound = sound;\n  }\n  void speak() {\n    System.out.println(name + " says " + sound + "!");\n  }\n}\n\npublic class Dog extends Animal {\n  Dog(String name) {\n    super(name, "Woof");\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nclass Animal {\npublic:\n  string name, sound;\n  Animal(string n, string s) : name(n), sound(s) {}\n  virtual void speak() {\n    cout << name << " says " << sound << endl;\n  }\n};\nclass Dog : public Animal {\npublic:\n  Dog(string n) : Animal(n, "Woof") {}\n};\nint main() {\n  Dog d("Buddy");\n  d.speak();\n  return 0;\n}'
+  },
+
+  'html template': {
+    label: 'HTML Template',
+    explain: 'This is a basic HTML page skeleton — the structural starting point every web page needs before you add your own content and styling.',
+    keywords: ['html template','html page','html file','webpage','boilerplate','html structure','new html'],
+    html: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Page</title>\n  <style>\n    * { margin: 0; padding: 0; box-sizing: border-box; }\n    body {\n      font-family: sans-serif;\n      background: #f5f5f5;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      min-height: 100vh;\n    }\n    .container {\n      background: white;\n      padding: 40px;\n      border-radius: 12px;\n      box-shadow: 0 4px 20px rgba(0,0,0,0.1);\n      text-align: center;\n    }\n    h1 { color: #1D9E75; margin-bottom: 12px; }\n    p  { color: #666; }\n  </style>\n</head>\n<body>\n  <div class="container">\n    <h1>Hello World!</h1>\n    <p>Welcome to my web page.</p>\n  </div>\n</body>\n</html>',
+    css: '/* Full page CSS reset + base styles */\n*, *::before, *::after {\n  margin: 0;\n  padding: 0;\n  box-sizing: border-box;\n}\nhtml {\n  font-size: 16px;\n  scroll-behavior: smooth;\n}\nbody {\n  font-family: "Plus Jakarta Sans", sans-serif;\n  background: #f5f5f5;\n  color: #333;\n  line-height: 1.6;\n}\nimg { max-width: 100%; }\na  { text-decoration: none; color: inherit; }'
+  },
+
+  'fetch api': {
+    label: 'Fetch API',
+    explain: 'The Fetch API lets your code request data from a server over the internet (an API), then use the response once it arrives.',
+    keywords: ['fetch api','fetch','http request','api call','get request','post request','ajax','axios','rest api'],
+    javascript: '// GET request\nasync function fetchData() {\n  try {\n    const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");\n    if (!response.ok) throw new Error("Network error");\n    const data = await response.json();\n    console.log("Title:", data.title);\n    console.log("Body:",  data.body);\n  } catch (error) {\n    console.error("Error:", error.message);\n  }\n}\n\n// POST request\nasync function sendData() {\n  const response = await fetch("https://jsonplaceholder.typicode.com/posts", {\n    method:  "POST",\n    headers: { "Content-Type": "application/json" },\n    body:    JSON.stringify({ title: "My Post", body: "Hello!", userId: 1 })\n  });\n  const data = await response.json();\n  console.log("Created:", data);\n}\n\nfetchData();\nsendData();'
+  },
+
+  'login form': {
+    label: 'Login Form',
+    explain: 'This is a simple login form layout with email and password fields — the front-end starting point for any sign-in page.',
+    keywords: ['login form','sign in form','authentication form','auth form','login page','signup form','register form'],
+    html: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Login</title>\n  <style>\n    * { margin:0; padding:0; box-sizing:border-box; }\n    body { font-family:sans-serif; background:#f0fdf4; display:flex; justify-content:center; align-items:center; min-height:100vh; }\n    .card { background:#fff; border-radius:16px; padding:40px; width:360px; box-shadow:0 8px 30px rgba(0,0,0,0.1); }\n    h2 { margin-bottom:24px; color:#054535; }\n    .field { margin-bottom:16px; }\n    label { display:block; font-size:13px; font-weight:600; color:#0F6E56; margin-bottom:6px; }\n    input { width:100%; padding:12px 14px; border:1.5px solid #9FE1CB; border-radius:10px; font-size:14px; outline:none; }\n    input:focus { border-color:#1D9E75; }\n    button { width:100%; padding:14px; background:linear-gradient(135deg,#054535,#1D9E75); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; }\n    button:hover { opacity:0.9; }\n    .link { text-align:center; margin-top:16px; font-size:13px; color:#666; }\n    .link a { color:#1D9E75; text-decoration:none; font-weight:600; }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h2>Welcome Back 👋</h2>\n    <div class="field">\n      <label>Email</label>\n      <input type="email" placeholder="you@example.com" />\n    </div>\n    <div class="field">\n      <label>Password</label>\n      <input type="password" placeholder="Enter password" />\n    </div>\n    <button>Sign In</button>\n    <div class="link">No account? <a href="#">Register</a></div>\n  </div>\n</body>\n</html>',
+    javascript: '// Login form validation\nfunction validateLogin(email, password) {\n  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n  if (!emailRegex.test(email)) {\n    return { valid: false, message: "Invalid email address" };\n  }\n  if (password.length < 6) {\n    return { valid: false, message: "Password must be at least 6 characters" };\n  }\n  return { valid: true };\n}\n\n// Submit login\nasync function loginUser(email, password) {\n  const validation = validateLogin(email, password);\n  if (!validation.valid) {\n    console.error(validation.message);\n    return;\n  }\n  const response = await fetch("/api/auth/login", {\n    method:  "POST",\n    headers: { "Content-Type": "application/json" },\n    body:    JSON.stringify({ email, password })\n  });\n  const data = await response.json();\n  if (data.success) {\n    localStorage.setItem("token", data.token);\n    window.location.href = "/dashboard";\n  } else {\n    console.error(data.message);\n  }\n}',
+    css: '.login-card {\n  max-width: 380px;\n  margin: 80px auto;\n  background: #fff;\n  border-radius: 16px;\n  padding: 40px;\n  box-shadow: 0 8px 30px rgba(0,0,0,0.1);\n}\n.form-field { margin-bottom: 16px; }\n.form-field label {\n  display: block;\n  font-size: 13px;\n  font-weight: 600;\n  margin-bottom: 6px;\n  color: #0F6E56;\n}\n.form-field input {\n  width: 100%;\n  padding: 12px 14px;\n  border: 1.5px solid #9FE1CB;\n  border-radius: 10px;\n  font-size: 14px;\n  outline: none;\n  transition: border-color 0.2s;\n}\n.form-field input:focus { border-color: #1D9E75; }\n.btn-login {\n  width: 100%;\n  padding: 14px;\n  background: linear-gradient(135deg, #054535, #1D9E75);\n  color: #fff;\n  border: none;\n  border-radius: 10px;\n  font-size: 15px;\n  font-weight: 700;\n  cursor: pointer;\n}'
+  },
+
+  'print hello': {
+    label: 'Hello World',
+    explain: 'The classic first program — it simply prints a message to the screen, and is often the first thing you write in any new language.',
+    keywords: ['print hello','hello world','say hello','console log','print','output','display','show text'],
+    javascript: 'console.log("Hello, World!");\nconsole.log("Welcome to CodeNova!");\nconsole.log("Language: JavaScript");',
+    html: '<!DOCTYPE html>\n<html>\n<body>\n  <h1>Hello, World!</h1>\n  <p>Welcome to CodeNova!</p>\n</body>\n</html>',
+    css: '/* Hello World in CSS — style a heading */\nh1.hello {\n  font-size: 3rem;\n  font-weight: 800;\n  background: linear-gradient(135deg, #054535, #1D9E75);\n  -webkit-background-clip: text;\n  -webkit-text-fill-color: transparent;\n  text-align: center;\n  margin: 40px;\n}'
+  },
+
+  'add numbers': {
+    label: 'Add Two Numbers',
+    explain: 'This takes two numeric values and adds them together, then displays the result — a simple example of basic arithmetic in code.',
+    keywords: ['add numbers','addition','sum','plus','calculator','arithmetic','math','add two'],
+    javascript: 'function add(a, b) { return a + b; }\n\nconst num1 = 25;\nconst num2 = 17;\nconsole.log(`${num1} + ${num2} = ${add(num1, num2)}`);\n\n// Calculator\nfunction calculate(a, operator, b) {\n  switch(operator) {\n    case "+": return a + b;\n    case "-": return a - b;\n    case "*": return a * b;\n    case "/": return b !== 0 ? a / b : "Cannot divide by zero";\n    default:  return "Unknown operator";\n  }\n}\nconsole.log(calculate(10, "+", 5));\nconsole.log(calculate(10, "*", 3));',
+    python:     'def add(a, b):\n    return a + b\n\nnum1, num2 = 25, 17\nprint(f"{num1} + {num2} = {add(num1, num2)}")\n\ndef calculate(a, operator, b):\n    ops = {"+": a+b, "-": a-b, "*": a*b, "/": a/b if b!=0 else "Error"}\n    return ops.get(operator, "Unknown")\n\nprint(calculate(10, "+", 5))\nprint(calculate(10, "*", 3))',
+    java:       'public class Calculator {\n  public static int add(int a, int b) { return a + b; }\n  public static double divide(double a, double b) {\n    if (b == 0) throw new ArithmeticException("Cannot divide by zero");\n    return a / b;\n  }\n  public static void main(String[] args) {\n    System.out.println("25 + 17 = " + add(25, 17));\n    System.out.println("10 / 2 = " + divide(10, 2));\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\ndouble calculate(double a, char op, double b) {\n  if (op == \'+\') return a + b;\n  if (op == \'-\') return a - b;\n  if (op == \'*\') return a * b;\n  if (op == \'/\' && b != 0) return a / b;\n  return 0;\n}\nint main() {\n  cout << "25 + 17 = " << calculate(25, \'+\', 17) << endl;\n  cout << "10 * 3 = " << calculate(10, \'*\', 3) << endl;\n  return 0;\n}'
+  },
+
+  'sort array': {
+    label: 'Sort Array',
+    explain: 'This arranges the items in a list into order (like smallest to largest), using the language\'s built-in sorting logic.',
+    keywords: ['sort','sort array','sort list','bubble sort','order','ascending','descending','sort numbers'],
+    javascript: '// Sort numbers\nconst numbers = [64, 34, 25, 12, 22, 11, 90];\nnumbers.sort((a, b) => a - b);\nconsole.log("Ascending:", numbers);\nnumbers.sort((a, b) => b - a);\nconsole.log("Descending:", numbers);\n\n// Sort strings\nconst fruits = ["banana", "apple", "cherry", "mango"];\nfruits.sort();\nconsole.log("Alphabetical:", fruits);\n\n// Sort objects\nconst people = [\n  { name: "Charlie", age: 25 },\n  { name: "Alice",   age: 30 },\n  { name: "Bob",     age: 22 }\n];\npeople.sort((a, b) => a.age - b.age);\nconsole.log("By age:", people.map(p => p.name));',
+    python:     'numbers = [64, 34, 25, 12, 22, 11, 90]\nnumbers.sort()\nprint("Ascending:", numbers)\nnumbers.sort(reverse=True)\nprint("Descending:", numbers)\n\nfruits = ["banana", "apple", "cherry", "mango"]\nfruits.sort()\nprint("Alphabetical:", fruits)\n\npeople = [\n    {"name": "Charlie", "age": 25},\n    {"name": "Alice",   "age": 30},\n    {"name": "Bob",     "age": 22}\n]\npeople.sort(key=lambda x: x["age"])\nprint("By age:", [p["name"] for p in people])',
+    java:       'import java.util.*;\nint[] numbers = {64, 34, 25, 12, 22, 11, 90};\nArrays.sort(numbers);\nSystem.out.println("Sorted: " + Arrays.toString(numbers));\n\nList<String> fruits = Arrays.asList("banana", "apple", "cherry");\nCollections.sort(fruits);\nSystem.out.println("Alphabetical: " + fruits);',
+    cpp:        '#include <algorithm>\n#include <vector>\n#include <iostream>\nusing namespace std;\nint main() {\n  vector<int> nums = {64, 34, 25, 12, 22, 11, 90};\n  sort(nums.begin(), nums.end());\n  cout << "Ascending: ";\n  for (int n : nums) cout << n << " ";\n  cout << endl;\n  sort(nums.begin(), nums.end(), greater<int>());\n  cout << "Descending: ";\n  for (int n : nums) cout << n << " ";\n  return 0;\n}'
+  },
+
+  'random number': {
+    label: 'Random Number',
+    explain: 'This generates an unpredictable number within a range, useful for games, sampling, or anything needing randomness.',
+    keywords: ['random number','random no','random num','generate random','randomize','random int','random value'],
+    javascript: '// Random number between 1 and 100\nconst randomNum = Math.floor(Math.random() * 100) + 1;\nconsole.log("Random Number:", randomNum);\n\n// Random number in a custom range\nfunction randomInRange(min, max) {\n  return Math.floor(Math.random() * (max - min + 1)) + min;\n}\nconsole.log("Between 10-20:", randomInRange(10, 20));',
+    python:     'import random\n\n# Random number between 1 and 100\nrandom_num = random.randint(1, 100)\nprint("Random Number:", random_num)\n\n# Random number in a custom range\ndef random_in_range(min_val, max_val):\n    return random.randint(min_val, max_val)\n\nprint("Between 10-20:", random_in_range(10, 20))',
+    java:       'import java.util.Random;\n\npublic class RandomNumber {\n  public static void main(String[] args) {\n    Random rand = new Random();\n    int randomNum = rand.nextInt(100) + 1;\n    System.out.println("Random Number: " + randomNum);\n\n    int min = 10, max = 20;\n    int inRange = rand.nextInt(max - min + 1) + min;\n    System.out.println("Between 10-20: " + inRange);\n  }\n}',
+    cpp:        '#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\nint main() {\n  srand(time(0));\n  int randomNum = rand() % 100 + 1;\n  cout << "Random Number: " << randomNum << endl;\n\n  int min = 10, max = 20;\n  int inRange = rand() % (max - min + 1) + min;\n  cout << "Between 10-20: " << inRange << endl;\n  return 0;\n}'
+  },
+
+  'factorial': {
+    label: 'Factorial (Loop)',
+    explain: 'A factorial multiplies a number by every whole number below it down to 1 (e.g. 5! = 5×4×3×2×1) — computed here using a loop.',
+    keywords: ['factorial','find factorial','factorial number','factorial loop','factorial of a number'],
+    javascript: 'function factorial(n) {\n  let result = 1;\n  for (let i = 1; i <= n; i++) {\n    result *= i;\n  }\n  return result;\n}\n\nconsole.log("5! =", factorial(5));\nconsole.log("7! =", factorial(7));',
+    python:     'def factorial(n):\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result\n\nprint("5! =", factorial(5))\nprint("7! =", factorial(7))',
+    java:       'public class Factorial {\n  public static long factorial(int n) {\n    long result = 1;\n    for (int i = 1; i <= n; i++) {\n      result *= i;\n    }\n    return result;\n  }\n  public static void main(String[] args) {\n    System.out.println("5! = " + factorial(5));\n    System.out.println("7! = " + factorial(7));\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nlong factorial(int n) {\n  long result = 1;\n  for (int i = 1; i <= n; i++) {\n    result *= i;\n  }\n  return result;\n}\nint main() {\n  cout << "5! = " << factorial(5) << endl;\n  cout << "7! = " << factorial(7) << endl;\n  return 0;\n}'
+  },
+
+  'fibonacci': {
+    label: 'Fibonacci Series',
+    explain: 'The Fibonacci sequence is a list of numbers where each one is the sum of the two before it (0, 1, 1, 2, 3, 5...), generated here with a loop.',
+    keywords: ['fibonacci','fibonacci series','fibonacci sequence','fib series'],
+    javascript: 'function fibonacci(n) {\n  let a = 0, b = 1;\n  const series = [];\n  for (let i = 0; i < n; i++) {\n    series.push(a);\n    const next = a + b;\n    a = b;\n    b = next;\n  }\n  return series;\n}\n\nconsole.log("Fibonacci (10 terms):", fibonacci(10));',
+    python:     'def fibonacci(n):\n    a, b = 0, 1\n    series = []\n    for _ in range(n):\n        series.append(a)\n        a, b = b, a + b\n    return series\n\nprint("Fibonacci (10 terms):", fibonacci(10))',
+    java:       'public class Fibonacci {\n  public static void main(String[] args) {\n    int n = 10;\n    long a = 0, b = 1;\n    System.out.print("Fibonacci: ");\n    for (int i = 0; i < n; i++) {\n      System.out.print(a + " ");\n      long next = a + b;\n      a = b;\n      b = next;\n    }\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint main() {\n  int n = 10;\n  long a = 0, b = 1;\n  cout << "Fibonacci: ";\n  for (int i = 0; i < n; i++) {\n    cout << a << " ";\n    long next = a + b;\n    a = b;\n    b = next;\n  }\n  return 0;\n}'
+  },
+
+  'prime number': {
+    label: 'Prime Number Check',
+    explain: 'A prime number can only be divided evenly by 1 and itself. This checks a range of numbers and prints which ones are prime.',
+    keywords: ['prime number','check prime','is prime','prime check','find primes'],
+    javascript: 'function isPrime(num) {\n  if (num < 2) return false;\n  for (let i = 2; i <= Math.sqrt(num); i++) {\n    if (num % i === 0) return false;\n  }\n  return true;\n}\n\nfor (let n = 1; n <= 20; n++) {\n  if (isPrime(n)) console.log(n + " is prime");\n}',
+    python:     'def is_prime(num):\n    if num < 2:\n        return False\n    for i in range(2, int(num ** 0.5) + 1):\n        if num % i == 0:\n            return False\n    return True\n\nfor n in range(1, 21):\n    if is_prime(n):\n        print(n, "is prime")',
+    java:       'public class PrimeCheck {\n  public static boolean isPrime(int num) {\n    if (num < 2) return false;\n    for (int i = 2; i <= Math.sqrt(num); i++) {\n      if (num % i == 0) return false;\n    }\n    return true;\n  }\n  public static void main(String[] args) {\n    for (int n = 1; n <= 20; n++) {\n      if (isPrime(n)) System.out.println(n + " is prime");\n    }\n  }\n}',
+    cpp:        '#include <iostream>\n#include <cmath>\nusing namespace std;\nbool isPrime(int num) {\n  if (num < 2) return false;\n  for (int i = 2; i <= sqrt(num); i++) {\n    if (num % i == 0) return false;\n  }\n  return true;\n}\nint main() {\n  for (int n = 1; n <= 20; n++) {\n    if (isPrime(n)) cout << n << " is prime" << endl;\n  }\n  return 0;\n}'
+  },
+
+  'reverse string': {
+    label: 'Reverse String',
+    explain: 'This takes a piece of text and rebuilds it backwards, letter by letter, using a loop.',
+    keywords: ['reverse string','reverse a string','reverse word','reverse text','string reverse'],
+    javascript: 'function reverseString(str) {\n  let reversed = "";\n  for (let i = str.length - 1; i >= 0; i--) {\n    reversed += str[i];\n  }\n  return reversed;\n}\n\nconsole.log(reverseString("CodeNova"));',
+    python:     'def reverse_string(s):\n    reversed_str = ""\n    for ch in s[::-1]:\n        reversed_str += ch\n    return reversed_str\n\nprint(reverse_string("CodeNova"))',
+    java:       'public class ReverseString {\n  public static String reverse(String str) {\n    StringBuilder result = new StringBuilder();\n    for (int i = str.length() - 1; i >= 0; i--) {\n      result.append(str.charAt(i));\n    }\n    return result.toString();\n  }\n  public static void main(String[] args) {\n    System.out.println(reverse("CodeNova"));\n  }\n}',
+    cpp:        '#include <iostream>\n#include <string>\nusing namespace std;\nstring reverseString(string str) {\n  string result = "";\n  for (int i = str.length() - 1; i >= 0; i--) {\n    result += str[i];\n  }\n  return result;\n}\nint main() {\n  cout << reverseString("CodeNova") << endl;\n  return 0;\n}'
+  },
+
+  'nested loop': {
+    label: 'Nested Loop (Table)',
+    explain: 'A nested loop is a loop inside another loop — here it\'s used to build a multiplication table, row by row and column by column.',
+    keywords: ['nested loop','multiplication table','times table','loop inside loop','double loop','pattern loop'],
+    javascript: 'for (let i = 1; i <= 5; i++) {\n  let row = "";\n  for (let j = 1; j <= 5; j++) {\n    row += (i * j) + "\\t";\n  }\n  console.log(row);\n}',
+    python:     'for i in range(1, 6):\n    row = ""\n    for j in range(1, 6):\n        row += str(i * j) + "\\t"\n    print(row)',
+    java:       'public class NestedLoop {\n  public static void main(String[] args) {\n    for (int i = 1; i <= 5; i++) {\n      StringBuilder row = new StringBuilder();\n      for (int j = 1; j <= 5; j++) {\n        row.append(i * j).append("\\t");\n      }\n      System.out.println(row);\n    }\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint main() {\n  for (int i = 1; i <= 5; i++) {\n    for (int j = 1; j <= 5; j++) {\n      cout << i * j << "\\t";\n    }\n    cout << endl;\n  }\n  return 0;\n}'
+  },
+
+  'personal portfolio': {
+    label: 'Personal Portfolio',
+    explain: 'This is a simple starter template for a personal portfolio website, with sections for an intro, projects, and contact info.',
+    keywords: ['personal portfolio','portfolio website','portfolio page','my portfolio','create a portfolio','portfolio site','create portfolio'],
+    html: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8"/>\n  <title>My Portfolio</title>\n  <style>\n    * { margin:0; padding:0; box-sizing:border-box; }\n    body { font-family: sans-serif; color:#1a1a1a; line-height:1.6; }\n    nav { display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:#054535; color:#fff; }\n    nav ul { display:flex; gap:24px; list-style:none; }\n    nav a { color:#fff; text-decoration:none; }\n    .hero { text-align:center; padding:100px 20px; background:linear-gradient(135deg,#054535,#1D9E75); color:#fff; }\n    .hero h1 { font-size:2.8rem; margin-bottom:10px; }\n    section { padding:60px 40px; max-width:900px; margin:0 auto; }\n    h2 { margin-bottom:20px; color:#054535; }\n    .projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }\n    .card { background:#f5f5f5; padding:20px; border-radius:12px; }\n    footer { text-align:center; padding:24px; background:#1a1a1a; color:#fff; }\n  </style>\n</head>\n<body>\n  <nav>\n    <strong>My Portfolio</strong>\n    <ul>\n      <li><a href="#about">About</a></li>\n      <li><a href="#projects">Projects</a></li>\n      <li><a href="#contact">Contact</a></li>\n    </ul>\n  </nav>\n\n  <div class="hero">\n    <h1>Hi, I\'m Your Name</h1>\n    <p>Web Developer &middot; Designer &middot; Problem Solver</p>\n  </div>\n\n  <section id="about">\n    <h2>About Me</h2>\n    <p>Write a short bio here — who you are, what you build, and what you\'re looking for.</p>\n  </section>\n\n  <section id="projects">\n    <h2>Projects</h2>\n    <div class="projects">\n      <div class="card"><h3>Project One</h3><p>Short description of the project.</p></div>\n      <div class="card"><h3>Project Two</h3><p>Short description of the project.</p></div>\n      <div class="card"><h3>Project Three</h3><p>Short description of the project.</p></div>\n    </div>\n  </section>\n\n  <section id="contact">\n    <h2>Contact</h2>\n    <p>Email: you@example.com</p>\n  </section>\n\n  <footer>&copy; 2026 Your Name. All rights reserved.</footer>\n</body>\n</html>',
+    css: '/* Standalone portfolio styling — pair with your own HTML structure */\nbody { font-family: sans-serif; color:#1a1a1a; line-height:1.6; }\n.hero { text-align:center; padding:100px 20px; background:linear-gradient(135deg,#054535,#1D9E75); color:#fff; }\n.projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; padding:40px; }\n.card { background:#f5f5f5; padding:20px; border-radius:12px; transition:transform 0.2s; }\n.card:hover { transform:translateY(-4px); }',
+    javascript: '// Smooth scroll for portfolio nav links\ndocument.querySelectorAll(\'nav a[href^="#"]\').forEach(function(link) {\n  link.addEventListener("click", function(e) {\n    e.preventDefault();\n    const target = document.querySelector(this.getAttribute("href"));\n    if (target) target.scrollIntoView({ behavior: "smooth" });\n  });\n});'
+  },
+
+  'binary search': {
+    label: 'Binary Search',
+    explain: 'Binary search finds a value in a sorted list by repeatedly checking the middle element and narrowing the search range in half — much faster than checking one by one.',
+    keywords: ['binary search','search array','fast search','divide and conquer search'],
+    javascript: 'function binarySearch(arr, target) {\n  let low = 0, high = arr.length - 1;\n  while (low <= high) {\n    let mid = Math.floor((low + high) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\n\nconst nums = [2, 5, 8, 12, 16, 23, 38, 45];\nconsole.log("Found at index:", binarySearch(nums, 23));',
+    python:     'def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nnums = [2, 5, 8, 12, 16, 23, 38, 45]\nprint("Found at index:", binary_search(nums, 23))',
+    java:       'public class BinarySearch {\n  public static int search(int[] arr, int target) {\n    int low = 0, high = arr.length - 1;\n    while (low <= high) {\n      int mid = (low + high) / 2;\n      if (arr[mid] == target) return mid;\n      if (arr[mid] < target) low = mid + 1;\n      else high = mid - 1;\n    }\n    return -1;\n  }\n  public static void main(String[] args) {\n    int[] nums = {2, 5, 8, 12, 16, 23, 38, 45};\n    System.out.println("Found at index: " + search(nums, 23));\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint binarySearch(int arr[], int n, int target) {\n  int low = 0, high = n - 1;\n  while (low <= high) {\n    int mid = (low + high) / 2;\n    if (arr[mid] == target) return mid;\n    if (arr[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\nint main() {\n  int nums[] = {2, 5, 8, 12, 16, 23, 38, 45};\n  cout << "Found at index: " << binarySearch(nums, 8, 23) << endl;\n  return 0;\n}'
+  },
+
+  'linear search': {
+    label: 'Linear Search',
+    explain: 'Linear search checks each item in a list one by one until it finds the target — simple, and works on unsorted lists too.',
+    keywords: ['linear search','simple search','sequential search'],
+    javascript: 'function linearSearch(arr, target) {\n  for (let i = 0; i < arr.length; i++) {\n    if (arr[i] === target) return i;\n  }\n  return -1;\n}\n\nconst nums = [4, 2, 9, 7, 1, 8];\nconsole.log("Found at index:", linearSearch(nums, 7));',
+    python:     'def linear_search(arr, target):\n    for i in range(len(arr)):\n        if arr[i] == target:\n            return i\n    return -1\n\nnums = [4, 2, 9, 7, 1, 8]\nprint("Found at index:", linear_search(nums, 7))',
+    java:       'public class LinearSearch {\n  public static int search(int[] arr, int target) {\n    for (int i = 0; i < arr.length; i++) {\n      if (arr[i] == target) return i;\n    }\n    return -1;\n  }\n  public static void main(String[] args) {\n    int[] nums = {4, 2, 9, 7, 1, 8};\n    System.out.println("Found at index: " + search(nums, 7));\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint linearSearch(int arr[], int n, int target) {\n  for (int i = 0; i < n; i++) {\n    if (arr[i] == target) return i;\n  }\n  return -1;\n}\nint main() {\n  int nums[] = {4, 2, 9, 7, 1, 8};\n  cout << "Found at index: " << linearSearch(nums, 6, 7) << endl;\n  return 0;\n}'
+  },
+
+  'palindrome check': {
+    label: 'Palindrome Check',
+    explain: 'A palindrome reads the same forwards and backwards (like "madam"). This checks whether a given word or number is one.',
+    keywords: ['palindrome','check palindrome','is palindrome','palindrome string'],
+    javascript: 'function isPalindrome(str) {\n  const clean = str.toLowerCase().replace(/[^a-z0-9]/g, "");\n  return clean === clean.split("").reverse().join("");\n}\n\nconsole.log(isPalindrome("Madam"));\nconsole.log(isPalindrome("Hello"));',
+    python:     'def is_palindrome(s):\n    clean = "".join(ch.lower() for ch in s if ch.isalnum())\n    return clean == clean[::-1]\n\nprint(is_palindrome("Madam"))\nprint(is_palindrome("Hello"))',
+    java:       'public class Palindrome {\n  public static boolean isPalindrome(String str) {\n    String clean = str.toLowerCase().replaceAll("[^a-z0-9]", "");\n    return clean.equals(new StringBuilder(clean).reverse().toString());\n  }\n  public static void main(String[] args) {\n    System.out.println(isPalindrome("Madam"));\n    System.out.println(isPalindrome("Hello"));\n  }\n}',
+    cpp:        '#include <iostream>\n#include <algorithm>\nusing namespace std;\nbool isPalindrome(string str) {\n  string rev = str;\n  reverse(rev.begin(), rev.end());\n  return str == rev;\n}\nint main() {\n  cout << isPalindrome("madam") << endl;\n  cout << isPalindrome("hello") << endl;\n  return 0;\n}'
+  },
+
+  'even odd check': {
+    label: 'Even or Odd Check',
+    explain: 'This checks whether a number can be divided evenly by 2 (even) or not (odd), using the remainder operator.',
+    keywords: ['even odd','check even','check odd','is even','is odd'],
+    javascript: 'function checkEvenOdd(num) {\n  return num % 2 === 0 ? "Even" : "Odd";\n}\n\nfor (let i = 1; i <= 10; i++) {\n  console.log(i + " is " + checkEvenOdd(i));\n}',
+    python:     'def check_even_odd(num):\n    return "Even" if num % 2 == 0 else "Odd"\n\nfor i in range(1, 11):\n    print(f"{i} is {check_even_odd(i)}")',
+    java:       'public class EvenOdd {\n  public static void main(String[] args) {\n    for (int i = 1; i <= 10; i++) {\n      System.out.println(i + " is " + (i % 2 == 0 ? "Even" : "Odd"));\n    }\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint main() {\n  for (int i = 1; i <= 10; i++) {\n    cout << i << " is " << (i % 2 == 0 ? "Even" : "Odd") << endl;\n  }\n  return 0;\n}'
+  },
+
+  'swap numbers': {
+    label: 'Swap Two Numbers',
+    explain: 'This exchanges the values of two variables — a classic beginner exercise, done here without needing a third helper variable.',
+    keywords: ['swap numbers','swap variables','exchange values','swap two'],
+    javascript: 'let a = 5, b = 10;\nconsole.log("Before:", a, b);\n\n[a, b] = [b, a];\nconsole.log("After:", a, b);',
+    python:     'a, b = 5, 10\nprint("Before:", a, b)\n\na, b = b, a\nprint("After:", a, b)',
+    java:       'public class Swap {\n  public static void main(String[] args) {\n    int a = 5, b = 10;\n    System.out.println("Before: " + a + " " + b);\n    int temp = a;\n    a = b;\n    b = temp;\n    System.out.println("After: " + a + " " + b);\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nint main() {\n  int a = 5, b = 10;\n  cout << "Before: " << a << " " << b << endl;\n  swap(a, b);\n  cout << "After: " << a << " " << b << endl;\n  return 0;\n}'
+  },
+
+  'count vowels': {
+    label: 'Count Vowels',
+    explain: 'This scans a string and counts how many vowel letters (a, e, i, o, u) it contains.',
+    keywords: ['count vowels','vowel count','count vowel','vowels in string'],
+    javascript: 'function countVowels(str) {\n  const matches = str.toLowerCase().match(/[aeiou]/g);\n  return matches ? matches.length : 0;\n}\n\nconsole.log(countVowels("CodeNova"));',
+    python:     'def count_vowels(s):\n    return sum(1 for ch in s.lower() if ch in "aeiou")\n\nprint(count_vowels("CodeNova"))',
+    java:       'public class CountVowels {\n  public static int countVowels(String str) {\n    int count = 0;\n    str = str.toLowerCase();\n    for (char c : str.toCharArray()) {\n      if ("aeiou".indexOf(c) != -1) count++;\n    }\n    return count;\n  }\n  public static void main(String[] args) {\n    System.out.println(countVowels("CodeNova"));\n  }\n}',
+    cpp:        '#include <iostream>\n#include <string>\nusing namespace std;\nint countVowels(string str) {\n  int count = 0;\n  for (char c : str) {\n    c = tolower(c);\n    if (c==\'a\'||c==\'e\'||c==\'i\'||c==\'o\'||c==\'u\') count++;\n  }\n  return count;\n}\nint main() {\n  cout << countVowels("CodeNova") << endl;\n  return 0;\n}'
+  },
+
+  'recursion example': {
+    label: 'Recursion Example',
+    explain: 'Recursion is when a function calls itself to solve a smaller version of the same problem — here shown computing a factorial recursively.',
+    keywords: ['recursion','recursive function','recursive example','function calls itself'],
+    javascript: 'function factorialRecursive(n) {\n  if (n <= 1) return 1;\n  return n * factorialRecursive(n - 1);\n}\n\nconsole.log("5! =", factorialRecursive(5));',
+    python:     'def factorial_recursive(n):\n    if n <= 1:\n        return 1\n    return n * factorial_recursive(n - 1)\n\nprint("5! =", factorial_recursive(5))',
+    java:       'public class Recursion {\n  public static long factorial(int n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n  }\n  public static void main(String[] args) {\n    System.out.println("5! = " + factorial(5));\n  }\n}',
+    cpp:        '#include <iostream>\nusing namespace std;\nlong factorial(int n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}\nint main() {\n  cout << "5! = " << factorial(5) << endl;\n  return 0;\n}'
+  }
+}
+
+
+var ALL_CHIPS = Object.keys(codeTemplates);
+
+function qs(id) { return document.getElementById(id); }
+
+function showToast(msg, isError) {
+  var t = qs('toast');
+  qs('toastMsg').textContent = msg;
+  qs('toastIcon').className  = isError ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check';
+  t.className = 'toast' + (isError ? ' error' : '');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+function setGreeting() {
+  var h    = new Date().getHours();
+  var g    = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  var name = localStorage.getItem('username') || '';
+  qs('greetText').textContent = g + (name ? ', ' + name : '') + '! Ready to generate some code?';
+}
+
+function showSection(id, menuEl) {
+  ALL_SECTIONS.forEach(function(s) {
+    var el = qs(s);
+    if (el) el.style.display = (s === id) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.menu li').forEach(function(li) {
+    li.classList.remove('active');
+  });
+  if (menuEl) menuEl.classList.add('active');
+  if (id === 'secEditor'  && !monacoEditor) initEditor();
+  if (id === 'secHistory') renderHistory();
+  if (id === 'secAssessment') { loadAssessmentTopics(); loadAssessmentHistory(); }
+}
+
+
+function toggleTheme() {
+  var isDark = document.body.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.body.removeAttribute('data-theme');
+    qs('themeBtn').innerHTML = '<i class="fa-solid fa-moon"></i>';
+    localStorage.setItem('theme', 'light');
+    if (monacoEditor && window.monaco) monaco.editor.setTheme('vs');
+  } else {
+    document.body.setAttribute('data-theme', 'dark');
+    qs('themeBtn').innerHTML = '<i class="fa-solid fa-sun"></i>';
+    localStorage.setItem('theme', 'dark');
+    if (monacoEditor && window.monaco) monaco.editor.setTheme('vs-dark');
+  }
+}
+
+
+function updateStats() {
+  qs('voiceCount').textContent   = stats.generated;
+  qs('codeCount').textContent    = stats.lines;
+  qs('historyCount').textContent = commandHistory.length;
+  qs('streakCount').textContent  = stats.streak;
+  localStorage.setItem('cn_stats', JSON.stringify(stats));
+}
+
+async function loadStats() {
+ 
+  try {
+    var s = JSON.parse(localStorage.getItem('cn_stats'));
+    if (s) { stats.generated = s.generated||s.voiceCommands||0; stats.lines = s.lines||s.linesGenerated||0; }
+  } catch(e) {}
+
+  
+  try {
+    var res = await apiCall('/stats');
+    stats.streak = (res && res.stats && typeof res.stats.streak === 'number') ? res.stats.streak : 0;
+  } catch (e) {
+    
+    try {
+      var cached = JSON.parse(localStorage.getItem('cn_stats'));
+      stats.streak = cached ? (cached.streak || 0) : 0;
+    } catch (e2) {
+      stats.streak = 0;
+    }
+  }
+}
+
+
+function saveHistory() { localStorage.setItem('cn_history', JSON.stringify(commandHistory)); }
+function loadHistory() {
+  try { commandHistory = JSON.parse(localStorage.getItem('cn_history')) || []; }
+  catch(e) { commandHistory = []; }
+}
+function renderHistory() {
+  var ul = qs('historyList');
+  if (!commandHistory.length) {
+    ul.innerHTML = '<div class="history-empty"><i class="fa-solid fa-clock-rotate-left"></i><br>No history yet — generate some code first!</div>';
+    return;
+  }
+  ul.innerHTML = commandHistory.slice(0,30).map(function(e) {
+    return '<li><span>' + e.command + ' <small style="opacity:0.6">(' + e.language + ')</small></span><span class="time">' + e.timestamp + '</span></li>';
+  }).join('');
+}
+function addToHistory(command, language, generatedCode) {
+  commandHistory.unshift({ command: command, language: language, timestamp: new Date().toLocaleTimeString() });
+  if (commandHistory.length > 50) commandHistory.pop();
+  saveHistory();
+
+ 
+  apiCall('/history', 'POST', {
+    command:       command,
+    language:      language,
+    generatedCode: generatedCode || ''
+  }).catch(function(err) {
+   
+    console.warn('History not saved to server:', err.message);
+  });
+}
+function clearHistoryLocal() {
+  commandHistory   = [];
+  stats.generated  = 0;
+  stats.lines      = 0;
+  saveHistory();
+  renderHistory();
+  updateStats();
+  showToast('History cleared');
+
+  apiCall('/history', 'DELETE').catch(function(err) {
+    console.warn('Server history not cleared:', err.message);
+  });
+}
+
+
+function matchPrompt(prompt) {
+  var lower = prompt.toLowerCase().trim();
+  var keys  = Object.keys(codeTemplates);
+
+
+  if (codeTemplates[lower]) return lower;
+
+
+  for (var i = 0; i < keys.length; i++) {
+    var key      = keys[i];
+    var keywords = codeTemplates[key].keywords;
+    for (var j = 0; j < keywords.length; j++) {
+      if (lower.indexOf(keywords[j]) !== -1) return key;
+    }
+  }
+
+  
+  for (var i = 0; i < keys.length; i++) {
+    if (lower.indexOf(keys[i]) !== -1) return keys[i];
+  }
+
+  return null;
+}
+
+/* ══════════════════════════════════════
+   Shared "generate + validate language"
+   logic used by both the prompt box and
+   the keyword chips.
+══════════════════════════════════════ */
+function tryGenerate(key, language) {
+  var template = codeTemplates[key];
+  if (!template) return;
+
+  // Language not supported for this topic — tell the user clearly
+  // instead of silently falling back to JavaScript.
+  if (!template[language]) {
+    var avail = getAvailableLanguages(template).map(function(l) { return LANG_LABELS[l]; }).join(', ');
+    showResponseBox(
+      '⚠️ <strong>' + template.label + '</strong> is not supported in <strong>' + LANG_LABELS[language] + '</strong>.<br>' +
+      'This topic is available in: <strong>' + avail + '</strong>. Switch the language above and try again.',
+      'error'
+    );
+    showToast(template.label + ' not available in ' + LANG_LABELS[language], true);
+    highlightChip(key);
+    return;
+  }
+
+  var code = template[language];
+
+  sendToEditor(code, language);
+  addToHistory(key, language, code);
+  stats.generated++;
+  stats.lines += code.split('\n').length;
+  updateStats();
+
+  showResponseBox(
+    '✅ Generated <strong>' + template.label + '</strong> in <strong>' + LANG_LABELS[language] + '</strong> — check the Code Editor!' +
+    (template.explain ? '<div class="explain-box"><i class="fa-solid fa-lightbulb"></i> ' + template.explain + '</div>' : ''),
+    'success'
+  );
+
+  highlightChip(key);
+  showToast('Code generated: ' + template.label);
+}
+
+var aiBusy = false;
+
+function escapeText(t) {
+  return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function generateFromPrompt() {
+  var prompt   = qs('promptInput').value.trim();
+  var language = currentLanguage;
+
+  if (!prompt) {
+    showResponseBox('Please type a prompt first — e.g. "write a function to check a palindrome"', 'error');
+    return;
+  }
+  if (aiBusy) return;
+
+  // 1) Exact topic name (e.g. "for loop") -> instant stored template
+  var exact = prompt.toLowerCase();
+  if (codeTemplates[exact] && codeTemplates[exact][language]) {
+    tryGenerate(exact, language);
+    qs('promptInput').value = '';
+    return;
+  }
+
+  // 2) Anything else -> AI model (Ollama) through the server
+  aiBusy = true;
+  showThinking();
+
+  apiCall('/generate', 'POST', { prompt: prompt, language: language })
+    .then(function(data) {
+      var code = data.code;
+      sendToEditor(code, language);
+      addToHistory(prompt, language, code);
+      stats.generated++;
+      stats.lines += code.split('\n').length;
+      updateStats();
+      showResponseBox(
+        '✅ Generated <strong>' + LANG_LABELS[language] + '</strong> code — check the Code Editor!' +
+        '<div class="explain-box"><i class="fa-solid fa-lightbulb"></i> ' + escapeText(data.description) + '</div>',
+        'success'
+      );
+      showToast('Code generated');
+      qs('promptInput').value = '';
+    })
+    .catch(function(err) {
+      // 3) AI unavailable -> fall back to keyword templates
+      var matched = matchPrompt(prompt);
+      if (matched && codeTemplates[matched][language]) {
+        tryGenerate(matched, language);
+        showResponseBox(
+          '⚠️ <strong>AI unavailable:</strong> ' + err.message + '<br>' +
+          'Showing the stored <strong>' + codeTemplates[matched].label + '</strong> template instead — it may not match your request.',
+          'error'
+        );
+        showToast('AI unavailable — used a stored template', true);
+        return;
+      }
+      showResponseBox('⚠️ ' + err.message, 'error');
+    })
+    .finally(function() { aiBusy = false; });
+}
+
+function generateFromChip(key) {
+  tryGenerate(key, currentLanguage);
+}
+
+function triggerChip(key) {
+  generateFromChip(key);
+}
+
+
+function sendToEditor(code, language) {
+  syncLanguage(language);
+  if (monacoEditor) {
+    monacoEditor.setValue(code);
+  } else {
+    pendingCode = { code: code, lang: language };
+  }
+}
+
+
+function showThinking() {
+  var rb = qs('responseBox');
+  rb.className = 'response-box show';
+  rb.innerHTML = '<div class="thinking"><i class="fa-solid fa-wand-magic-sparkles"></i> Generating code <div class="thinking-dots"><span></span><span></span><span></span></div></div>';
+}
+
+function showResponseBox(msg, type) {
+  var rb = qs('responseBox');
+  rb.className = 'response-box show ' + (type || '');
+  rb.innerHTML = msg;
+}
+
+function highlightChip(key) {
+  document.querySelectorAll('.chip').forEach(function(c) {
+    c.classList.remove('active');
+    if (c.getAttribute('data-key') === key) c.classList.add('active');
+  });
+  setTimeout(function() {
+    document.querySelectorAll('.chip').forEach(function(c) { c.classList.remove('active'); });
+  }, 2000);
+}
+
+
+function renderChips() {
+  var grid = qs('chipsGrid');
+  if (!grid) return;
+  grid.innerHTML = ALL_CHIPS.map(function(key) {
+    var template   = codeTemplates[key];
+    var label      = template.label;
+    var supported  = !!template[currentLanguage];
+    var cls        = 'chip' + (supported ? '' : ' unsupported');
+    var title      = supported ? '' : ' title="Not available in ' + LANG_LABELS[currentLanguage] + '"';
+    return '<button class="' + cls + '" data-key="' + key + '"' + title + ' onclick="generateFromChip(\'' + key + '\')">' + label + '</button>';
+  }).join('');
+}
+
+function updateChips() { renderChips(); }
+
+
+function refreshSuggestions() {
+  var picked = ALL_CHIPS.slice().sort(function() { return Math.random()-0.5; }).slice(0, 8);
+  var el = qs('suggestionList');
+  if (!el) return;
+  el.innerHTML = picked.map(function(key) {
+    var label = codeTemplates[key].label;
+    return '<button class="suggestion-btn" onclick="showSection(\'secGenerator\',document.querySelectorAll(\'.menu li\')[1]);setTimeout(function(){generateFromChip(\'' + key + '\')},200)">' + label + '</button>';
+  }).join('');
+}
+
+function initEditor() {
+  if (typeof require === 'undefined') return;
+  require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+  require(['vs/editor/editor.main'], function() {
+    var isDark = document.body.getAttribute('data-theme') === 'dark';
+    monacoEditor = monaco.editor.create(qs('editor'), {
+      value:               '// 💡 Type a prompt or click a keyword chip to generate code here!\nconsole.log("Hello from CodeNova!");',
+      language:            'javascript',
+      theme:               isDark ? 'vs-dark' : 'vs',
+      automaticLayout:     true,
+      fontSize:            14,
+      minimap:             { enabled: false },
+      scrollBeyondLastLine:false,
+      padding:             { top: 16, bottom: 16 },
+      wordWrap:            'on'
+    });
+    if (pendingCode) {
+      monacoEditor.setValue(pendingCode.code);
+      syncLanguage(pendingCode.lang);
+      pendingCode = null;
+    } else {
+      syncLanguage(currentLanguage);
+    }
+  });
+}
+
+function syncLanguage(lang) {
+  currentLanguage = lang;
+
+  var genSel = qs('genLanguage');
+  var edSel  = qs('languageSelect');
+  if (genSel && genSel.value !== lang) genSel.value = lang;
+  if (edSel  && edSel.value  !== lang) edSel.value  = lang;
+
+  if (monacoEditor && window.monaco) {
+    try { monaco.editor.setModelLanguage(monacoEditor.getModel(), lang); } catch (e) {}
+  }
+}
+
+function clearCode()  { if (monacoEditor) monacoEditor.setValue(''); }
+
+function copyCode() {
+  if (!monacoEditor) return;
+  navigator.clipboard.writeText(monacoEditor.getValue())
+    .then(function() { showToast('Code copied to clipboard!'); })
+    .catch(function() { showToast('Copy failed', true); });
+}
+
+function downloadCode() {
+  if (!monacoEditor) return;
+  var ext  = { javascript:'js', python:'py', html:'html', css:'css', java:'java', cpp:'cpp' };
+  var lang = currentLanguage;
+  var blob = new Blob([monacoEditor.getValue()], { type: 'text/plain' });
+  var a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'codenova_code.' + (ext[lang] || 'txt');
+  a.click();
+  showToast('Code downloaded!');
+}
+
+function saveProject() {
+  if (!monacoEditor) return;
+  localStorage.setItem('cn_project', JSON.stringify({
+    code:     monacoEditor.getValue(),
+    language: currentLanguage,
+    savedAt:  new Date().toLocaleString()
+  }));
+  showToast('Project saved!');
+}
+
+async function runCode() {
+  if (!monacoEditor) { showToast('Open the Code Editor tab first', true); return; }
+  var lang = currentLanguage;
+  var code = monacoEditor.getValue();
+  var out  = qs('output');
+
+  
+  if (lang === 'html' || lang === 'css') {
+    out.textContent = 'ℹ️ ' + lang.toUpperCase() + ' has no standalone output to run — pair it with HTML/JS and preview it in a browser, or use "Download" to save the file.';
+    return;
+  }
+
+
+  if (lang === 'javascript') {
+    var logs = [];
+    var orig = console.log;
+    console.log = function() { logs.push(Array.from(arguments).map(String).join(' ')); };
+    try {
+      eval(code); 
+      out.textContent = logs.length ? logs.join('\n') : '✅ Code ran successfully — no console output.';
+    } catch(e) {
+      out.textContent = '❌ Error: ' + e.message;
+    } finally { console.log = orig; }
+    showToast('Code executed!');
+    return;
+  }
+
+  out.textContent = '⏳ Running ' + lang + ' code locally…';
+  try {
+    var result = await apiCall('/execute', 'POST', { language: lang, code: code });
+
+    if (!result.success) {
+      out.textContent = '⚠️ ' + result.message;
+      showToast(result.message, true);
+      return;
+    }
+
+    var lines = [];
+    if (result.compile_output) lines.push('⚠️ Compile output:\n' + result.compile_output);
+    if (result.stdout)         lines.push(result.stdout);
+    if (result.stderr)         lines.push('❌ Runtime error:\n' + result.stderr);
+    if (!lines.length)         lines.push('✅ Ran successfully — no output.');
+    lines.push('\n— ' + result.status);
+
+    out.textContent = lines.join('\n');
+    showToast('Code executed!');
+  } catch (error) {
+    out.textContent = '❌ ' + error.message;
+    showToast(error.message, true);
+  }
+}
+
+
+function exportData() {
+  var blob = new Blob([JSON.stringify({ stats: stats, commandHistory: commandHistory }, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'codenova_backup.json';
+  a.click();
+  showToast('Data exported!');
+}
+
+
+function loadUser() {
+  var name = localStorage.getItem('username') || '';
+  var el   = qs('sidebarName');
+  var av   = qs('sidebarAvatar');
+  if (el) el.textContent = name || 'User';
+  if (av) av.textContent = name ? name.charAt(0).toUpperCase() : 'U';
+}
+
+function logoutUser() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.removeItem('cn_token');
+    localStorage.removeItem('cn_userId');
+    localStorage.removeItem('username');
+    localStorage.removeItem('cn_email');
+    window.location.href = '/login';
+  }
+}
+
+
+document.addEventListener('DOMContentLoaded', async function() {
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.setAttribute('data-theme', 'dark');
+    qs('themeBtn').innerHTML = '<i class="fa-solid fa-sun"></i>';
+  }
+  setGreeting();
+  loadUser();
+  await loadStats();
+  loadHistory();
+  updateStats();
+  renderHistory();
+  renderChips();
+  refreshSuggestions();
+
+  try {
+    var saved = localStorage.getItem('cn_project');
+    if (saved) {
+      var p = JSON.parse(saved);
+      pendingCode = { code: p.code, lang: p.language };
+    }
+  } catch(e) {}
+});
+</script>
+
+</body>
+</html>

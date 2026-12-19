@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assessment – CodeNova</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/assessment.css"/>
+</head>
+<body>
+
+  <div class="assess-wrap">
+
+    <div class="assess-topbar">
+      <a class="back-link" href="/dashboard"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a>
+    </div>
+
+    <div class="assess-title"><i class="fa-solid fa-clipboard-question"></i> Knowledge Assessment</div>
+    <p style="color:var(--text-sec); font-size:14px; margin:6px 0 22px;">Pick a topic and language to check what you've learned.</p>
+
+    <div class="assess-card" id="pickerCard">
+      <h3>Choose topic &amp; language</h3>
+      <div class="picker-row">
+        <div class="picker-col">
+          <label for="topicSelect">Topic</label>
+          <select id="topicSelect" class="assess-select"></select>
+        </div>
+        <div class="picker-col">
+          <label for="langSelect">Language</label>
+          <select id="langSelect" class="assess-select"></select>
+        </div>
+      </div>
+      <div class="lang-note" id="langNote"></div>
+      <button class="start-btn" id="startBtn" onclick="startAssessment()">
+        <i class="fa-solid fa-play"></i> Start assessment
+      </button>
+    </div>
+
+   
+    <div class="assess-card hidden" id="quizCard">
+      <div class="q-progress" id="qProgress"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-options" id="qOptions"></div>
+      <div class="q-nav">
+        <button class="nav-btn" id="prevBtn" onclick="goPrev()">Previous</button>
+        <button class="nav-btn primary" id="nextBtn" onclick="goNext()">Next</button>
+      </div>
+    </div>
+
+  
+    <div class="assess-card hidden" id="resultCard">
+      <h3>Result</h3>
+      <div class="result-score">
+        <div class="big-num" id="scoreBig">0/0</div>
+        <div class="out-of" id="scoreTopic"></div>
+        <div class="verdict" id="scoreVerdict"></div>
+      </div>
+      <button class="nav-btn primary retry-btn" onclick="resetToPicker()">Try another topic</button>
+    </div>
+
+    <div class="assess-card">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> Past attempts</h3>
+      <ul class="hist-list" id="histList"></ul>
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/assessment.js"></script>
+</body>
+</html>
